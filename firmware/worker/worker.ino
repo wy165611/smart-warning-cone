@@ -21,7 +21,8 @@
 static const uint8_t BCAST[6] = {0xFF,0xFF,0xFF,0xFF,0xFF,0xFF};
 volatile uint8_t  rxLevel = LEVEL_SAFE;
 volatile uint32_t lastAlertMs = 0;
-uint32_t muteUntil = 0, mySeq = 0, lastHeartbeat = 0;
+uint32_t muteAt = 0, mySeq = 0, lastHeartbeat = 0;
+bool     muted = false;          // 按键静音中；用“按下时刻 + 经过时间”判断，millis() 回绕后也不会卡在静音
 uint32_t lastSeqFrom[256];
 uint8_t  seqSeen[256];
 
@@ -52,14 +53,18 @@ void setup() {
 }
 
 void loop() {
+  // 先取回调写入的时刻再读 millis()：反过来读时，回调若恰好在两次读取之间更新，
+  // now - lastAlertMs 会下溢成很大的数，把正在进行的告警误判为掉线。
+  uint32_t lastRx = lastAlertMs;
   uint32_t now = millis();
-  if (rxLevel > LEVEL_SAFE && now - lastAlertMs > LINK_LOSS_MS) rxLevel = LEVEL_SAFE;
-  if (digitalRead(PIN_KEY) == LOW) muteUntil = now + 10000;   // 静音 10 s（仅声音）
+  if (rxLevel > LEVEL_SAFE && now - lastRx > LINK_LOSS_MS) rxLevel = LEVEL_SAFE;
+  if (digitalRead(PIN_KEY) == LOW) { muteAt = now; muted = true; }   // 静音 10 s（仅声音）
+  if (muted && now - muteAt >= 10000) muted = false;
 
   bool motor = false, buzz = false, led = false;
   if (rxLevel == LEVEL_DANGER) {
     bool on = (now / 120) % 2;
-    motor = on; led = on; buzz = on && now > muteUntil;
+    motor = on; led = on; buzz = on && !muted;
   } else if (rxLevel == LEVEL_WARN) {
     motor = (now % 1500) < 150;   // 每 1.5 s 短震
     led = (now / 400) % 2;

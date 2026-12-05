@@ -139,8 +139,10 @@ void loop() {
     if (!backedOff) delay(random(2, 15));
     esp_now_send(BCAST, (uint8_t*)&cfg, sizeof(cfg));
   }
-  // 哨兵掉线保护：LINK_LOSS_MS 内没收到告警刷新，则回到安全状态
-  if (rxLevel > LEVEL_SAFE && millis() - lastAlertMs > LINK_LOSS_MS) rxLevel = LEVEL_SAFE;
+  // 哨兵掉线保护：LINK_LOSS_MS 内没收到告警刷新，则回到安全状态。
+  // 先取回调写入的时刻再读 millis()，避免回调夹在中间更新时减法下溢、误判掉线。
+  uint32_t lastRx = lastAlertMs;
+  if (rxLevel > LEVEL_SAFE && millis() - lastRx > LINK_LOSS_MS) rxLevel = LEVEL_SAFE;
   if (millis() - lastHeartbeat > HEARTBEAT_MS) {
     HeartbeatPkt p;
     p.h = {PROTO_MAGIC, PROTO_VERSION, MSG_HEARTBEAT, NODE_ID, NODE_FOLLOWER, ++mySeq};
