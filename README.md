@@ -4,9 +4,16 @@
 [![python](https://img.shields.io/badge/python-3.10%2B-3776AB)](pyproject.toml)
 [![test](https://github.com/wy165611/smart-warning-cone/actions/workflows/test.yml/badge.svg)](https://github.com/wy165611/smart-warning-cone/actions/workflows/test.yml)
 
-用可以放在普通锥桶上的雷达节点，把作业区从“只靠反光和隔离”补成一条短链路：**测到车 → 算碰撞时间 → 分级提醒司机和工人 → 把这次接近记下来**。
+**哨兵**是一套面向公路养护作业区的低成本主动预警系统：把 24 GHz 毫米波雷达节点装在普通锥桶上，补齐“反光 + 隔离”之外的一环——**测到来车 → 计算碰撞时间（TTC） → 分级提醒司机与作业人员 → 记录每一次危险接近**。
 
-Python 部分可以不接硬件跑模拟和看板。2026-11-03 用 arduino-cli 1.5.1、Arduino-ESP32 核心 3.3.12 把四个草图重新编译通过（`--warnings all` 无警告）：程序空间哨兵 74%、联动 73%、工人端 73%、网关 74%，动态内存都是 11%。固件**还没有**烧录到实物上运行。本项目用于教学、竞赛和实验室联调，**没有**做过实车试验，也不能代替《公路养护安全作业规程》规定的标志、锥桶和防护设施。
+系统由**哨兵锥桶**（雷达测距测速、TTC 分级预警）、**联动锥桶**（ESP-NOW 组网、流水灯引导变道）、**工人报警器**（佩戴式震动与蜂鸣）和**网关看板**（MQTT + FastAPI + SQLite 网页看板）四类节点组成，并配有 ASRPRO 离线语音控制。
+
+**项目状态**
+
+- Python 参考实现、模拟器、看板和单元测试**无需硬件**即可运行。
+- 2026-11-03 使用 arduino-cli 1.5.1、Arduino-ESP32 核心 3.3.12 重新编译四个固件草图，`--warnings all` 无警告；程序空间占用：哨兵 74%、联动 73%、工人端 73%、网关 74%，动态内存均为 11%。
+- 固件**尚未**烧录到实物运行，也**没有**做过实车试验；预警阈值是设计默认值，尚未经实测标定。
+- 本项目用于教学、竞赛和实验室联调，**不能**替代《公路养护安全作业规程》规定的标志、锥桶和防护设施。
 
 **English.** Sentinel Cone is a low-cost, radar-based warning system for highway maintenance work zones. A sentinel cone measures approaching vehicles, computes time-to-collision, and raises a graded alarm. Follower cones run a light sequence, a wearable alerts the crew, and a gateway publishes MQTT messages to a small web dashboard. The Python package, simulator, and unit tests run without hardware. Field accuracy, battery life, and radio range have not been measured in this repository. See [docs/项目说明书.md](docs/项目说明书.md) for the competition write-up.
 
