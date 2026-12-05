@@ -107,7 +107,7 @@ python -m sentinel
 # 等价于：python server/app.py
 ```
 
-环境变量：`MQTT_HOST`、`MQTT_PORT`、`DB_PATH`、`HTTP_HOST`、`HTTP_PORT`、`SENTINEL_ROOT`。默认网页是 <http://localhost:8000>。
+环境变量：`MQTT_HOST`、`MQTT_PORT`、`DB_PATH`、`HTTP_HOST`、`HTTP_PORT`、`SENTINEL_ROOT`、`STATIC_DIR`（网页目录，默认 `server/static`）、`ONLINE_SECONDS`（节点多少秒没有消息算离线，默认 15）。默认网页是 <http://localhost:8000>。
 
 没有硬件时：
 
